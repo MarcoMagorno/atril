@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Atril de cifrados</title>
-<meta name="robots" content="noindex"><script>window.ATRIL_LOCAL=1;window.ATRIL_VERSION="d62e879e9f"</script>
+<meta name="robots" content="noindex"><script>window.ATRIL_LOCAL=1;window.ATRIL_VERSION="43e352b726"</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-512.png"><meta name="theme-color" content="#64112f"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Atril">
@@ -78,7 +78,7 @@ svg text{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700}#pa
   <form id="cq"><input id="cqI" type="search" placeholder="Acorde, ej. Em6" aria-label="Buscar acorde" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Ver acorde</button></form></div>
   <div class="row"><a class="btn" id="goCC" target="_blank" rel="noopener">Buscar en Cifra Club</a><a class="btn" id="goG" target="_blank" rel="noopener">Buscar en Google</a><button class="main" id="add">Pegar cifrado</button></div>
  </div></div>
- <div class="list"><div class="in"><button id="upd" class="main" hidden>Hay una versión nueva: actualizar</button><div id="songs"></div><p class="note" id="sync"></p><div class="row"><button id="inst" hidden></button><button id="cOut">Guardar copia de las canciones</button><button id="cIn">Cargar una copia</button></div><input id="cF" type="file" accept=".json,application/json" hidden aria-label="Archivo con la copia"></div></div>
+ <div class="list"><div class="in"><button id="upd" class="main" hidden>Hay una versión nueva: actualizar</button><div id="songs"></div><p class="note" id="sync"></p><div class="row"><button id="inst" hidden></button><button id="cOut">Guardar copia de las canciones</button><button id="cIn">Cargar una copia</button><button id="lk" hidden>Vincular iPhone</button><a class="btn" id="sc" href="Traer%20a%20Atril.shortcut" target="_blank" hidden>Instalar el atajo</a></div><p class="note" id="lkN"></p><input id="cF" type="file" accept=".json,application/json" hidden aria-label="Archivo con la copia"></div></div>
 </main>
 <section id="view" hidden>
  <div class="bar t"><button id="back">Volver</button><div class="name"><b id="vT"></b><span id="vA"></span></div>
@@ -124,6 +124,7 @@ svg text{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700}#pa
  <p id="cK" role="status"></p><div id="cM"></div>
  <div class="row"><button id="cA">Escuchar</button><button id="cZ">Zurdo</button></div>
  <ul id="cT"></ul><h3>Todas las posiciones</h3><div id="cV" class="chips"></div><p id="cO" class="note"></p></div></dialog>
+<dialog id="ld" aria-labelledby="lT"><h2 id="lT">Vincular con la Mac</h2><p id="lP"></p><label id="lL">Código<input id="lI" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="row"><button class="main" id="lA">Pegar y vincular</button><button id="lB" hidden>Usar Atril acá, en el navegador</button><button id="lX">Cerrar</button></div></dialog>
 <dialog id="pr" aria-labelledby="pT"><h2 id="pT">Imprimir en una hoja A4</h2>
  <label>Orientación<select id="pO"><option value="">La que deje la letra más grande</option><option value="p">Vertical</option><option value="l">Horizontal</option></select></label>
  <div id="prev"></div><p class="note" id="pN"></p>
@@ -390,7 +391,9 @@ al lugar del círculo donde empecé`};
 /* nat: la app de Mac, que guarda en un archivo, imprime y trae cifrados desde su navegador */
 const nat=window.webkit?.messageHandlers?.atril;
 let store=(nat&&window.ATRIL_SAVED)||LS('atril.songs')||{},gone=LS('atril.gone')||[],col=null,cur=null,ed=null,tt;
-const P=Object.assign({mode:'fit',size:innerWidth<600?17:26,tabs:true},LS('atril.prefs')||{}),prefs=()=>LS('atril.prefs',P),keep=()=>{LS('atril.songs',store);LS('atril.gone',gone);nat?.postMessage({a:'guardar',datos:JSON.stringify(store)})};
+const P=Object.assign({mode:'fit',size:innerWidth<600?17:26,tabs:true},LS('atril.prefs')||{}),prefs=()=>LS('atril.prefs',P),keep=()=>{LS('atril.songs',store);LS('atril.gone',gone);nat?.postMessage({a:'guardar',datos:JSON.stringify(store),copia:copia()})};
+/* lo que viaja al iPhone: canciones y borradas */
+const copia=()=>JSON.stringify({atril:1,canciones:Object.values(store).map(({dirty,...s})=>s),borradas:gone.slice(-500)});
 const toast=(s,fn)=>{const e=$('toast');e.textContent=s;if(fn){const b=document.createElement('button');b.textContent='Deshacer';b.style.cssText='margin-left:12px;color:var(--ink)';b.onclick=()=>{fn();e.hidden=true};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,5000)};
 
 /* guardado */
@@ -432,7 +435,7 @@ function list(){
   const x=document.createElement('button');x.textContent='Borrar';x.onclick=()=>{delete store[s.id];gone.push(s.id);keep();list();const t=setTimeout(purge,5200);toast('Canción borrada',()=>{clearTimeout(t);gone=gone.filter(i=>i!==s.id);save(s);list()})};
   d.append(o,x);box.append(d)}
  if(!r.length){const d=document.createElement('div');d.className='empty';
-  d.innerHTML=all.length?'<h2>No la tenés guardada</h2><p>Buscala en Cifra Club, copiá el cifrado y pegalo acá.</p>':nat?'<h2>Tu cancionero está vacío</h2><ol><li>Escribí la canción arriba y apretá Enter.</li><li>Entrá a la canción en la ventana que se abre.</li><li>Tocá Traer a Atril y después Guardar.</li></ol><button id="demo">Ver un ejemplo</button>':'<h2>Tu cancionero está vacío</h2><ol><li>Escribí la canción arriba y tocá Buscar en Cifra Club.</li><li>Copiá los acordes y la letra.</li><li>Volvé y tocá Pegar cifrado. Queda guardada sin publicidad.</li></ol><button id="demo">Ver un ejemplo</button>';
+  d.innerHTML=all.length?'<h2>No la tenés guardada</h2><p>Buscala en Cifra Club, copiá el cifrado y pegalo acá.</p>':nat?'<h2>Tu cancionero está vacío</h2><ol><li>Escribí la canción arriba y apretá Enter.</li><li>Entrá a la canción en la ventana que se abre.</li><li>Tocá Traer a Atril y después Guardar.</li></ol><button id="demo">Ver un ejemplo</button>':'<h2>Tu cancionero está vacío</h2><ol><li>Escribí la canción arriba y tocá Buscar en Cifra Club.</li><li>En la canción, tocá Compartir y después Traer a Atril (el atajo), o copiá el texto a mano.</li><li>Volvé y tocá Pegar cifrado, y después Pegar lo que copié.</li></ol><button id="demo">Ver un ejemplo</button>';
   box.append(d);if(!all.length)$('demo').onclick=()=>open({...DEMO})}
 }
 $('q').oninput=list;
@@ -662,19 +665,44 @@ async function give(filename,data){
 $('cOut').onclick=async()=>{if(!Object.keys(store).length)return toast('Todavía no hay canciones guardadas');
  const t=JSON.stringify({atril:1,canciones:Object.values(store).map(({dirty,...s})=>s)}),n='Canciones de Atril.json';
  try{if(nat){const b=new TextEncoder().encode(t);let x='';for(const c of b)x+=String.fromCharCode(c);nat.postMessage({a:'pdf',datos:btoa(x),nombre:n})}else await give(n,new Blob([t],{type:'application/json'}))}catch(e){if(e?.code!=='declined'&&e?.name!=='AbortError')toast('No se pudo guardar la copia')}};
+/* suma canciones de otra copia: gana la más nueva; keepGone respeta lo borrado acá */
+function merge(a,keepGone){let n=0;for(const c of a){if(!/^s[a-z0-9]+$/.test(c?.id)||typeof c.x!=='string'||typeof c.t!=='string'||store[c.id]?.ts>=c.ts||(keepGone&&gone.includes(c.id)))continue;
+  const q={id:c.id,t:c.t,a:String(c.a||''),x:c.x,bpm:Math.min(260,Math.max(30,+c.bpm||90)),meter:+c.meter||4,bars:+c.bars||2,tr:+c.tr||0,dur:String(c.dur||''),ts:+c.ts||Date.now(),dirty:true};if(c.capo!=null)q.capo=+c.capo||0;if(c.rev?.r)q.rev=c.rev;
+  gone=gone.filter(i=>i!==q.id);if(cur&&cur.id===q.id)Object.assign(cur,q),store[q.id]=cur;else store[q.id]=q;n++;push(q.id)}
+ if(n)keep();return n}
+/* copia cifrada que deja la Mac: se baja y se abre con la clave guardada en este teléfono */
+const NUBE='https://api.github.com/repos/MarcoMagorno/atril/contents/c.bin?ref='+(window.ATRIL_RAMA||'datos');let lastPull=0;
+const b64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const keyOk=k=>/^[\w-]{43}$/.test(k||'');
+async function pull(force){const k=LS('atril.clave');if(!keyOk(k)||(!force&&Date.now()-lastPull<60000))return;lastPull=Date.now();
+ try{const r=await fetch(NUBE,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(!r.ok)throw Error(r.status);
+  const d=new Uint8Array(await r.arrayBuffer()),key=await crypto.subtle.importKey('raw',b64(k+'='),'AES-GCM',false,['decrypt']);
+  let t;try{t=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))))}catch{$('lkN').textContent='El código ya no coincide con el de la Mac. Vinculá de nuevo.';return}
+  let del=0;for(const id of t.borradas||[])if(store[id]&&!(cur&&cur.id===id)){delete store[id];del++}if(del)keep();
+  const n=merge(t.canciones,true);if(n||del)list();if(n)toast(n===1?'Llegó 1 canción de la Mac':`Llegaron ${n} canciones de la Mac`);
+  $('lkN').textContent='Vinculado con la Mac. Actualizado a las '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})+'.'
+ }catch{$('lkN').textContent='Vinculado con la Mac. No se pudo actualizar ahora; se vuelve a intentar al abrir la app con internet.'}}
+const linkTo=k=>{k=(k||'').trim().replace(/^.*clave=/,'');if(!keyOk(k)){toast('Ese no es el código de la Mac');return}LS('atril.clave',k);$('ld').close();$('lk').textContent='Volver a vincular';$('lkN').textContent='Vinculado. Buscando canciones…';pull(true)};
+if(nat){$('lk').hidden=false;$('lk').onclick=()=>nat.postMessage({a:'vincular',copia:copia()});window.atrilNube=t=>$('lkN').textContent=t;nat.postMessage({a:'copia',copia:copia()})}
+else if(window.ATRIL_LOCAL){
+ const h=location.hash.match(/^#clave=([\w-]{43})$/);$('lk').hidden=false;$('sc').hidden=!/iPhone|iPad|Macintosh/.test(navigator.userAgent);$('lk').textContent=keyOk(LS('atril.clave'))?'Volver a vincular':'Vincular con la Mac';
+ $('lk').onclick=()=>{$('lP').textContent='En la Mac, tocá Vincular iPhone y escaneá el QR con la cámara. Copiá el código en la página que se abre, volvé acá y tocá el botón.';$('lA').textContent='Pegar y vincular';$('lL').hidden=false;$('lI').value='';$('lB').hidden=true;
+  $('lA').onclick=async()=>{let k=$('lI').value;if(!k)try{k=await navigator.clipboard.readText()}catch{toast('Pegá el código en el recuadro');return}linkTo(k)};$('ld').showModal()};
+ if(h){history.replaceState(null,'',location.pathname);$('lP').textContent='Tocá Copiar código. Después abrí Atril desde el ícono de la pantalla de inicio, bajá y tocá Vincular con la Mac.';$('lL').hidden=true;$('lA').textContent='Copiar código';$('lB').hidden=false;
+  $('lA').onclick=async()=>{try{await navigator.clipboard.writeText(h[1]);$('lA').textContent='Copiado'}catch{$('lL').hidden=false;$('lI').value=h[1]}};$('lB').onclick=()=>linkTo(h[1]);$('ld').showModal()}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});addEventListener('online',()=>pull());setTimeout(pull,300)}
+$('lX').onclick=()=>$('ld').close();
 $('cIn').onclick=()=>$('cF').click();
 $('cF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const d=JSON.parse(await f.text());if(d.atril!==1||!Array.isArray(d.canciones))throw 0;let n=0;
-  for(const c of d.canciones){if(!/^s[a-z0-9]+$/.test(c?.id)||typeof c.x!=='string'||typeof c.t!=='string'||store[c.id]?.ts>=c.ts)continue;
-   const s={id:c.id,t:c.t,a:String(c.a||''),x:c.x,bpm:Math.min(260,Math.max(30,+c.bpm||90)),meter:+c.meter||4,bars:+c.bars||2,tr:+c.tr||0,dur:String(c.dur||'')};if(c.capo!=null)s.capo=+c.capo||0;if(c.rev?.r)s.rev=c.rev;
-   gone=gone.filter(i=>i!==s.id);save(s);n++}
+ try{const d=JSON.parse(await f.text());if(d.atril!==1||!Array.isArray(d.canciones))throw 0;const n=merge(d.canciones);
   list();toast(n===1?'Se cargó 1 canción':n?`Se cargaron ${n} canciones`:'Ya tenías todas las canciones de esa copia')}catch{toast('Ese archivo no es una copia de Atril')}};
-if(!framed&&!nat&&navigator.clipboard?.readText){$('fP').hidden=false;$('fP').onclick=async()=>{try{const t=clean(await navigator.clipboard.readText());if(t.trim())$('fText').value=t;else toast('No hay texto copiado')}catch{toast('Mantené apretado el recuadro y elegí Pegar')}}}
+if(!framed&&!nat&&navigator.clipboard?.readText){$('fP').hidden=false;$('fP').onclick=async()=>{try{const t=clean(await navigator.clipboard.readText());const m=t.match(/^ATRIL:(.*)\n/);if(m){$('fText').value=t.slice(m[0].length).trim();titled(m[1]);$('fB').focus();$('fB').select()}else if(t.trim())$('fText').value=t;else toast('No hay texto copiado')}catch{toast('Mantené apretado el recuadro y elegí Pegar')}}}
 if(window.ATRIL_LOCAL&&!nat&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const titled=t=>{const p=t.replace(/\s*\([^)]*\)/g,'').replace(/\s*\|.*$/,'').split(/\s+[-–]\s+/);if(p[0])$('fT').value=p[0].trim();$('fA').value=(p[1]||'').replace(/^cifra club$/i,'').trim();bpmLink()};
 window.atrilImport=({text,title})=>{
  if($('rd').open){$('rX').value=text;$('rA').click();return}
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
- edit(null);const p=title.replace(/\s*\([^)]*\)/g,'').replace(/\s*\|.*$/,'').split(/\s+[-–]\s+/);$('fText').value=clean(text).trim();if(p[0])$('fT').value=p[0].trim();$('fA').value=(p[1]||'').replace(/^cifra club$/i,'').trim();bpmLink();$('fB').focus();$('fB').select()};
+ edit(null);$('fText').value=clean(text).trim();titled(title);$('fB').focus();$('fB').select()};
 window.atrilMenu=a=>{if(document.querySelector('dialog[open]'))return;if(a==='nuevo')edit(null);else cur?printDlg():toast('Abrí una canción para imprimirla')};
 function printDlg(){if(!cur)return;stop();$('doPrint').hidden=framed&&!desk?.window;$('doPdf').hidden=framed&&!saver;preview();$('pr').showModal();pdfLib().catch(()=>{});
  if($('doPrint').hidden&&$('doPdf').hidden)$('pN').textContent+=' Desde acá no se puede guardar ni imprimir: abrila con tu cuenta o en la app instalada.'}
