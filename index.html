@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Atril de cifrados</title>
-<meta name="robots" content="noindex"><script>window.ATRIL_LOCAL=1;window.ATRIL_VERSION="99cf7ddd79"</script>
+<meta name="robots" content="noindex"><script>window.ATRIL_LOCAL=1;window.ATRIL_VERSION="cc1ea62cd0"</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-512.png"><meta name="theme-color" content="#64112f"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Atril">
@@ -65,6 +65,7 @@ label{display:block;font-size:15px}.grid{display:grid;grid-template-columns:repe
 #tM.ok #tN,#tM.ok #tS{color:var(--ok)}#tG{position:relative;height:40px;border-radius:8px;background:linear-gradient(90deg,transparent calc(100% - 1px),var(--line) 0) 0 0/10% 100%,var(--bg);overflow:hidden}
 #tG .zone{position:absolute;inset:0 45%;background:var(--ok);opacity:.28}#tG .mid{position:absolute;left:calc(50% - 1px);width:2px;top:0;bottom:0;background:var(--ink)}#tP{position:absolute;top:4px;bottom:4px;width:8px;margin-left:-4px;left:50%;border-radius:4px;background:var(--acc);opacity:0}#tM.ok #tP{background:var(--ok)}
 .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin:4px 0}#tC{display:block;width:100%;height:56px}
+.lev{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}.lev i{flex:1;height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.lev b{display:block;height:100%;width:0;background:var(--soft)}
 #tB{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:14px}#tB button{min-width:0;flex-direction:column;gap:0;padding:8px 2px;line-height:1.2;font-size:20px;font-weight:700}#tB small{font-size:13px;font-weight:500;color:var(--soft)}#tB button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}#tB .done{background:light-dark(#d9f2e2,#123b24)}
 #tA[aria-pressed=true]{border-color:var(--acc)}
 #cd{width:min(700px,calc(100vw - 16px))}.two{display:grid;grid-template-columns:3fr 2fr;gap:10px}#cq,#cf{display:flex;gap:8px}#cq button{min-height:56px;flex:none}#cf input{flex:1}#cf button{flex:none}
@@ -109,7 +110,7 @@ svg text{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700}#pa
  <div class="grid" style="margin-top:12px"><label>BPM<input id="fB" type="number" inputmode="numeric" min="30" max="260" required></label>
  <label>Pulsos por compás<select id="fM"><option>2</option><option>3</option><option selected>4</option><option>6</option></select></label>
  <label>Duración (opcional)<input id="fD" placeholder="3:45" pattern="\d{1,2}:[0-5]\d" title="Minutos y segundos, por ejemplo 3:45"></label></div>
- <p class="note">Si ponés la duración, el teleprompter calcula cuánto dura cada línea para terminar junto con la canción. <a id="goB" target="_blank" rel="noopener" style="color:var(--acc)">Buscar el BPM</a></p>
+ <p class="note" id="fN" role="status"></p><p class="note">Si ponés la duración, el teleprompter calcula cuánto dura cada línea para terminar junto con la canción. <a id="goB" target="_blank" rel="noopener" style="color:var(--acc)">Buscar el BPM</a></p>
  <div class="row"><button class="main" type="submit">Guardar</button><button type="button" id="cancel">Cancelar</button></div></form></dialog>
 <dialog id="kd" aria-labelledby="kT"><h2 id="kT">Tono y capo</h2>
  <div class="grid"><label>La canción suena en<select id="kS"></select></label><label>Capo<select id="kC"></select></label><label>Tocás con acordes de<select id="kF"></select></label></div>
@@ -127,7 +128,8 @@ svg text{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700}#pa
  <div class="pick"><label>Nota La<select id="tR"></select></label><label>Afinación<select id="tK"></select></label></div>
  <div id="tM"><div id="tN">–</div><div id="tS" role="status">Tocá una cuerda</div>
   <div id="tG" aria-hidden="true"><i class="zone"></i><i class="mid"></i><i id="tP"></i></div><div class="ends"><span>Baja</span><span id="tH"></span><span>Alta</span></div>
-  <canvas id="tC" aria-hidden="true"></canvas></div>
+  <canvas id="tC" aria-hidden="true"></canvas><div class="lev"><span>Sonido que llega</span><i><b id="tV"></b></i></div></div>
+ <label id="tDL" hidden style="margin-top:12px">Micrófono<select id="tD"></select></label>
  <div id="tB"></div>
  <div class="row"><button id="tA" aria-pressed="true">Detectar cuerda sola</button><button id="tL">Escuchar la nota</button><button class="main" id="tO" hidden>Activar micrófono</button></div></dialog>
 <dialog id="cd" aria-labelledby="cN"><form id="cf"><input id="cI" type="search" aria-label="Acorde" placeholder="Em6, mi menor 6, G/B" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="main">Buscar</button><button type="button" id="cX">Cerrar</button></form>
@@ -371,7 +373,7 @@ const sameNotes=c=>{const k=[...new Set(c.tones.map(t=>t.pc))].sort((a,b)=>a-b).
 /* altura de un sonido (método YIN): {hz, claridad} o null */
 function pitch(b,sr){
  const lo=Math.floor(sr/1200),hi=Math.min(Math.floor(sr/36),b.length>>1),W=b.length-hi,d=new Float32Array(hi+1);let rms=0;
- for(let i=0;i<b.length;i++)rms+=b[i]*b[i];if(Math.sqrt(rms/b.length)<.004)return null;
+ for(let i=0;i<b.length;i++)rms+=b[i]*b[i];if(Math.sqrt(rms/b.length)<.0002)return null;
  let sum=0,best=0;const c=new Float32Array(hi+1);c[0]=1;
  for(let t=1;t<=hi;t++){let x=0;for(let i=0;i<W;i++){const q=b[i]-b[i+t];x+=q*q}d[t]=x;sum+=x;c[t]=sum?x*t/sum:1}
  for(let t=lo;t<hi;t++)if(c[t]<.12){while(t+1<hi&&c[t+1]<c[t])t++;best=t;break}
@@ -467,7 +469,7 @@ $('q').oninput=list;
 
 /* editor */
 const bpmLink=()=>$('goB').href='https://www.google.com/search?q='+encodeURIComponent($('fT').value+' '+$('fA').value+' bpm');
-function edit(s){stop();ed=s;$('dT').textContent=s?'Editar canción':'Pegar cifrado';$('fT').value=s?s.t:$('q').value;$('fA').value=s?.a||'';$('fText').value=s?.x||'';$('fB').value=s?.bpm||90;$('fM').value=s?.meter||4;$('fD').value=s?.dur||'';bpmLink();$('dlg').showModal();if(!s&&$('fT').value)$('fText').focus()}
+function edit(s){stop();ed=s;$('dT').textContent=s?'Editar canción':'Pegar cifrado';$('fT').value=s?s.t:$('q').value;$('fA').value=s?.a||'';$('fText').value=s?.x||'';$('fB').value=s?.bpm||90;$('fN').textContent='';$('fM').value=s?.meter||4;$('fD').value=s?.dur||'';bpmLink();$('dlg').showModal();if(!s&&$('fT').value)$('fText').focus()}
 $('fT').oninput=$('fA').oninput=bpmLink;
 $('add').onclick=()=>edit(null);$('edit').onclick=()=>edit(cur);$('cancel').onclick=()=>$('dlg').close();
 $('fS').append(...['Estrofa','Pre-estribillo','Estribillo','Puente','Solo','Final'].map(n=>{const b=el('button',n);b.type='button';b.onclick=()=>{const t=$('fText'),v=t.value,i=v.lastIndexOf('\n',t.selectionStart-1)+1,x='['+n+']\n';t.value=v.slice(0,i)+x+v.slice(i);t.focus();t.selectionStart=t.selectionEnd=i+x.length};return b}));
@@ -664,7 +666,7 @@ function pluck(hz,at,vol=.2,len=2.4){const sr=ac.sampleRate,b=ac.createBuffer(1,
  const x=ac.createBufferSource(),g=ac.createGain();x.buffer=b;g.gain.value=vol;x.connect(g).connect(ac.destination);x.start(at)}
 $('cA').onclick=()=>{try{session('playback');audio();const t=ac.currentTime+.05;let k=0;vs[vi].f.forEach((f,i)=>{if(f>=0)pluck(440*2**((TUNE[i]+f-69)/12),t+.07*k++)})}catch{toast('No se pudo reproducir el sonido')}};
 /* afinador */
-{let mic=null,an=null,buf=null,timer=0,lockI=-1,sel=0,med=[],good=0,quiet=0,mute=0,trail=[],asking=0,opened=false;
+{let mic=null,an=null,buf=null,timer=0,lockI=-1,sel=0,med=[],good=0,quiet=0,mute=0,trail=[],asking=0,opened=false,hist=[],silent=0;
 const tun=()=>TUNINGS[+$('tK').value][1],ref=()=>+$('tR').value,hzOf=m=>ref()*2**((m-69)/12),nn=m=>NOTE[m%12],oct=m=>Math.floor(m/12)-1;
 fill($('tR'),Array.from({length:21},(_,i)=>[430+i,430+i+' Hz']),P.la||440);fill($('tK'),TUNINGS.map((t,i)=>[i,t[0]]),TUNINGS[P.afi]?P.afi:0);
 const pick=i=>{sel=i;[...$('tB').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
@@ -682,13 +684,20 @@ function show(hz){
  const far=Math.abs(c)>60?` (suena ${latin(nn(Math.round(m)))})`:'';
  $('tS').textContent=ok?'Afinada':c<0?`Está baja: tensá la cuerda${far}`:`Está alta: aflojá la cuerda${far}`;$('tH').textContent=`${c>0?'+':''}${Math.round(c)} cents, ${hz.toFixed(1)} Hz`;
  trail.push(v);good=ok?good+1:0;if(good===8&&i>=0)$('tB').children[i].classList.add('done')}
-function tick(){if(!mic)return;timer=setTimeout(tick,50);if(performance.now()<mute){trail.push(null)}else{an.getFloatTimeDomainData(buf);const p=pitch(buf,ac.sampleRate);if(p&&p.c>.72){quiet=0;show(p.hz)}else{trail.push(null);good=0;if(++quiet===30){med=[];idle('Tocá una cuerda')}}}
+function tick(){if(!mic)return;timer=setTimeout(tick,50);if(performance.now()<mute){trail.push(null)}else{an.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;e=Math.sqrt(e/buf.length);
+  /* el piso es el ruido del ambiente en los últimos 12 s: sirve con micrófonos muy bajos */
+  hist.push(e);if(hist.length>240)hist.shift();const floor=Math.min(...hist);$('tV').style.width=Math.max(0,Math.min(100,(20*Math.log10(e+1e-7)+80)*1.6))+'%';
+  silent=e<1e-6?silent+1:0;if(silent===40)idle('No llega sonido. Probá con otro micrófono en la lista o revisá el volumen de entrada.');
+  const p=hist.length<6||e>floor*1.5?pitch(buf,ac.sampleRate):null;if(p&&p.c>.72){quiet=0;show(p.hz)}else{trail.push(null);good=0;if(++quiet===30&&silent<40){med=[];idle('Tocá una cuerda')}}}
  if(trail.length>100)trail=trail.slice(-100);draw()}
 async function listen(){if(mic||asking)return;const id=asking=Date.now();$('tO').hidden=true;idle('Esperando permiso para el micrófono…');
  try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'sin'};session('play-and-record');
-  const x=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const want={echoCancellation:false,noiseSuppression:false,autoGainControl:false},ask=a=>navigator.mediaDevices.getUserMedia({audio:a}),list=async()=>(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.label);
+  let x=await ask(want);const ds=await list(),now=x.getAudioTracks()[0].label,own=P.mic&&ds.find(d=>d.label===P.mic);
+  if(own&&P.mic!==now)try{const y=await ask({...want,deviceId:{exact:own.deviceId}});x.getTracks().forEach(t=>t.stop());x=y}catch{}
+  $('tDL').hidden=ds.length<2;fill($('tD'),ds.map(d=>[d.label,d.label]),x.getAudioTracks()[0].label);
   if(!opened||asking!==id){x.getTracks().forEach(t=>t.stop());return}
-  mic=x;audio();await ac.resume();an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=0;buf=new Float32Array(4096);mic.src=ac.createMediaStreamSource(x);mic.src.connect(an);
+  mic=x;hist=[];silent=0;if(ac){ac.close().catch(()=>{});ac=null}audio();await ac.resume();an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=0;buf=new Float32Array(4096);mic.src=ac.createMediaStreamSource(x);mic.src.connect(an);const mudo=ac.createGain();mudo.gain.value=0;an.connect(mudo).connect(ac.destination);
   x.getTracks()[0].onended=()=>{if(mic===x){off();$('tO').hidden=false;idle('El micrófono se apagó')}};idle('Tocá una cuerda');tick();wake()}
  catch(e){if(opened){$('tO').hidden=e?.name==='sin';idle(e?.name==='NotAllowedError'?'Falta el permiso del micrófono. Igual podés afinar de oído: tocá una cuerda de abajo.':'No se pudo usar el micrófono. Igual podés afinar de oído: tocá una cuerda de abajo.')}}
  finally{if(asking===id)asking=0}}
@@ -697,6 +706,7 @@ const openT=()=>{stop();opened=true;trail=[];good=0;quiet=0;strings();$('td').sh
 $('tu').onclick=$('tu2').onclick=openT;$('tO').onclick=listen;$('tX').onclick=()=>$('td').close();
 $('td').addEventListener('close',()=>{opened=false;asking=0;off();nat?.postMessage({a:'despierta',si:false});lock?.release?.();lock=null});
 $('tK').onchange=()=>{P.afi=+$('tK').value;prefs();strings()};$('tR').onchange=()=>{P.la=ref();prefs();med=[]};
+$('tD').onchange=()=>{P.mic=$('tD').value;prefs();off();listen()};
 $('tA').onclick=()=>{lockI=-1;med=[];$('tA').setAttribute('aria-pressed',true)};$('tL').onclick=tone;
 document.addEventListener('visibilitychange',()=>{if(!opened)return;if(document.hidden){off();idle('En pausa')}else listen()})}
 /* aviso de versión nueva */
@@ -760,13 +770,15 @@ $('cIn').onclick=()=>$('cF').click();
 $('cF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const d=JSON.parse(await f.text());if(d.atril!==1||!Array.isArray(d.canciones))throw 0;const n=merge(d.canciones);
   list();toast(n===1?'Se cargó 1 canción':n?`Se cargaron ${n} canciones`:'Ya tenías todas las canciones de esa copia')}catch{toast('Ese archivo no es una copia de Atril')}};
-if(!framed&&!nat&&navigator.clipboard?.readText){$('fP').hidden=false;$('fP').onclick=async()=>{try{const t=clean(await navigator.clipboard.readText());const m=t.match(/^ATRIL:(.*)\n/);if(m){$('fText').value=t.slice(m[0].length).trim();titled(m[1]);$('fB').focus();$('fB').select()}else if(t.trim())$('fText').value=t;else toast('No hay texto copiado')}catch{toast('Mantené apretado el recuadro y elegí Pegar')}}}
+if(!framed&&!nat&&navigator.clipboard?.readText){$('fP').hidden=false;$('fP').onclick=async()=>{try{const t=clean(await navigator.clipboard.readText());const m=t.match(/^ATRIL:(.*)\n/);if(m){$('fText').value=t.slice(m[0].length).trim();const h=m[1].split('\tBPM=');titled(h[0]);gotBpm(h[1])}else if(t.trim())$('fText').value=t;else toast('No hay texto copiado')}catch{toast('Mantené apretado el recuadro y elegí Pegar')}}}
 if(window.ATRIL_LOCAL&&!nat&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const titled=t=>{const p=t.replace(/\s*\([^)]*\)/g,'').replace(/\s*\|.*$/,'').split(/\s+[-–]\s+/);if(p[0])$('fT').value=p[0].trim();$('fA').value=(p[1]||'').replace(/^cifra club$/i,'').trim();bpmLink()};
-window.atrilImport=({text,title})=>{
+/* bpm: el que muestra la página, si lo tiene */
+const gotBpm=b=>{b=Math.round(+b);const ok=b>=30&&b<=260;if(ok)$('fB').value=b;$('fN').textContent=ok?`BPM traído de la página: ${b}.`:'Esta página no indica el BPM. Buscalo con el enlace de abajo, o marcalo con Tap en el teleprompter.';if(!ok){$('fB').focus();$('fB').select()}};
+window.atrilImport=({text,title,bpm})=>{
  if($('rd').open){$('rX').value=text;$('rA').click();return}
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
- edit(null);$('fText').value=clean(text).trim();titled(title);$('fB').focus();$('fB').select()};
+ edit(null);$('fText').value=clean(text).trim();titled(title);gotBpm(bpm)};
 window.atrilMenu=a=>{if(document.querySelector('dialog[open]'))return;if(a==='nuevo')edit(null);else cur?printDlg():toast('Abrí una canción para imprimirla')};
 function printDlg(){if(!cur)return;stop();$('doPrint').hidden=framed&&!desk?.window;$('doPdf').hidden=framed&&!saver;preview();$('pr').showModal();pdfLib().catch(()=>{});
  if($('doPrint').hidden&&$('doPdf').hidden)$('pN').textContent+=' Desde acá no se puede guardar ni imprimir: abrila con tu cuenta o en la app instalada.'}
