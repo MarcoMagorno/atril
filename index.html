@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Atril de cifrados</title>
-<meta name="robots" content="noindex"><script>window.ATRIL_LOCAL=1;window.ATRIL_VERSION="fd74640878"</script>
+<meta name="robots" content="noindex"><script>window.ATRIL_LOCAL=1;window.ATRIL_VERSION="0a33f2f276"</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-512.png"><meta name="theme-color" content="#64112f"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Atril">
@@ -679,12 +679,14 @@ function pluck(hz,at,vol=.2,len=2.4){const sr=ac.sampleRate,b=ac.createBuffer(1,
 $('cA').onclick=()=>{try{session('playback');audio();const t=ac.currentTime+.05;let k=0;vs[vi].f.forEach((f,i)=>{if(f>=0)pluck(440*2**((TUNE[i]+f-69)/12),t+.07*k++)})}catch{toast('No se pudo reproducir el sonido')}};
 /* metrónomo: agenda cada clic en el reloj del audio para que no se corra */
 let metro=null;
-function click(t,k,vol){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=[1760,1175,880][k];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*[1,.7,.35][k],t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)}
-function metroStop(){if(!metro)return;clearInterval(metro.id);metro.end?.();metro=null;nat?.postMessage({a:'despierta',si:false});lock?.release?.();lock=null}
-function metroStart(get,beat,end){metroStop();session('playback');audio();const me=metro={end},ctx=ac;let b=0,q=0,next=ctx.currentTime+.1;
- const run=()=>{if(metro!==me)return;if(ac!==ctx)return metroStop();if(next<ctx.currentTime-.2)next=ctx.currentTime+.05;
-  while(next<ctx.currentTime+.15){const g=get();if(b>=g.meter)b=0;const lv=g.lv?g.lv[b]:b?1:2;if(lv)click(next,q?2:lv===2?0:1,g.vol);if(!q&&beat){const n=b;setTimeout(()=>metro===me&&beat(n),Math.max(0,(next-ctx.currentTime)*1000))}next+=60/g.bpm/g.sub;if(++q>=g.sub){q=0;b++}}};
- me.id=setInterval(run,25);run();wake()}
+function click(t,k,vol){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=[1760,1175,880][k];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*[1,.7,.35][k],t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07);return o}
+function metroStop(){if(!metro)return;clearInterval(metro.id);document.removeEventListener('visibilitychange',metro.run);metro.q.forEach(o=>{try{o.stop()}catch{}});metro.end?.();metro=null;nat?.postMessage({a:'despierta',si:false});lock?.release?.();lock=null}
+function metroStart(get,beat,end){metroStop();session('playback');audio();const me=metro={end,q:[]},ctx=ac;let seen=performance.now(),slow=0;let b=0,q=0,next=ctx.currentTime+.1;
+ const run=()=>{if(metro!==me)return;if(ac!==ctx)return metroStop();
+  /* con la ventana tapada el sistema espacia los timers: se agenda más adelante para no perder clics */
+  const now=performance.now();if(now-seen>200)slow=now+5000;seen=now;const ahead=document.hidden||now<slow?2.5:.15;if(next<ctx.currentTime-.2)next=ctx.currentTime+.05;
+  while(next<ctx.currentTime+ahead){const g=get();if(b>=g.meter)b=0;const lv=g.lv?g.lv[b]:b?1:2;if(lv){me.q.push(click(next,q?2:lv===2?0:1,g.vol));me.q=me.q.slice(-40)}if(!q&&beat){const n=b;setTimeout(()=>metro===me&&beat(n),Math.max(0,(next-ctx.currentTime)*1000))}next+=60/g.bpm/g.sub;if(++q>=g.sub){q=0;b++}}};
+ me.run=run;document.addEventListener('visibilitychange',run);me.id=setInterval(run,25);run();wake()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!nat)metroStop()});
 {const D=P.met=Object.assign({bpm:100,meter:4,sub:1,vol:.6,lv:[2,1,1,1]},P.met);let song=null;
  const NAMES=[[60,'Largo'],[66,'Larghetto'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[168,'Allegro'],[200,'Presto'],[999,'Prestissimo']],LV=['silencio','normal','fuerte'];
