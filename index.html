@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Atril de cifrados</title>
-<meta name="robots" content="noindex"><script>window.ATRIL_LOCAL=1;window.ATRIL_VERSION="cc1ea62cd0"</script>
+<meta name="robots" content="noindex"><script>window.ATRIL_LOCAL=1;window.ATRIL_VERSION="fd74640878"</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-512.png"><meta name="theme-color" content="#64112f"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Atril">
@@ -60,6 +60,10 @@ label{display:block;font-size:15px}.grid{display:grid;grid-template-columns:repe
 #fText{font:450 14px/1.35 "M PLUS 1 Code",Menlo,monospace;font-size:16px;height:34vh;white-space:pre;overflow:auto}
 #prev{background:light-dark(#e9dde2,#2a1a22);border-radius:8px;padding:14px;margin:12px 0}
 #prev svg,#paper svg{display:block;margin:auto;max-width:100%;background:#fff}#prev svg{height:min(56vh,620px);width:auto}
+.bpm{display:flex;gap:8px;align-items:end;grid-column:1/-1}.bpm label{flex:1}.bpm button{flex:none}.bpm button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+#mt{width:min(480px,calc(100vw - 16px))}#mL{display:flex;gap:6px;margin:16px 0;height:84px}#mL button{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;align-items:flex-end}#mL i{width:100%;border-radius:8px;background:var(--line);height:52%}#mL .l2 i{height:100%;background:var(--soft)}#mL .l0 i{height:12%;background:none;border:2px dashed var(--soft)}#mL .on i{background:var(--acc)}
+.mb{display:flex;align-items:center;justify-content:center;gap:12px}.mb button{width:60px;height:60px;font-size:28px;flex:none}.mb label{text-align:center;color:var(--soft)}.mb input{font-size:76px;font-weight:700;line-height:1;height:88px;text-align:center;border:0;padding:0;background:none;color:var(--ink);width:170px;-moz-appearance:textfield;font-variant-numeric:tabular-nums}.mb input::-webkit-inner-spin-button{display:none}.mb span{display:block}
+input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}.mg button{min-height:64px;font-size:20px;font-weight:700}#mTap,#fTap,#tap{touch-action:none}#mN{min-height:1.5em;margin:4px 0;text-align:center}
 #td{width:min(560px,calc(100vw - 16px))}.thead{display:flex;justify-content:space-between;align-items:center}.thead h2{margin:0}
 #tM{text-align:center;border-radius:12px;padding:14px 16px 10px;background:var(--now);--ok:light-dark(#14713c,#58d68d)}#tN{font-size:88px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}#tN small{font-size:.4em}#tS{font-size:20px;min-height:1.5em;margin:4px 0 12px}
 #tM.ok #tN,#tM.ok #tS{color:var(--ok)}#tG{position:relative;height:40px;border-radius:8px;background:linear-gradient(90deg,transparent calc(100% - 1px),var(--line) 0) 0 0/10% 100%,var(--bg);overflow:hidden}
@@ -84,7 +88,7 @@ svg text{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700}#pa
  <div class="top"><div class="in"><h1>Atril</h1>
   <div class="two"><input id="q" type="search" placeholder="Canción o artista" aria-label="Buscar canción o artista" autocomplete="off">
   <form id="cq"><input id="cqI" type="search" placeholder="Acorde, ej. Em6" aria-label="Buscar acorde" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Ver acorde</button></form></div>
-  <div class="row"><a class="btn" id="goCC" target="_blank" rel="noopener">Buscar en Cifra Club</a><a class="btn" id="goG" target="_blank" rel="noopener">Buscar en Google</a><button id="tu">Afinador</button><button class="main" id="add">Pegar cifrado</button></div>
+  <div class="row"><a class="btn" id="goCC" target="_blank" rel="noopener">Buscar en Cifra Club</a><a class="btn" id="goG" target="_blank" rel="noopener">Buscar en Google</a><button id="tu">Afinador</button><button id="me">Metrónomo</button><button class="main" id="add">Pegar cifrado</button></div>
  </div></div>
  <div class="list"><div class="in"><button id="upd" class="main" hidden>Hay una versión nueva: actualizar</button><div id="songs"></div><p class="note" id="sync"></p><div class="row"><button id="inst" hidden></button><button id="cOut">Guardar copia de las canciones</button><button id="cIn">Cargar una copia</button><button id="lk" hidden>Vincular iPhone</button><a class="btn" id="sc" href="Traer%20a%20Atril.shortcut" target="_blank" hidden>Instalar el atajo</a></div><p class="note" id="lkN"></p><input id="cF" type="file" accept=".json,application/json" hidden aria-label="Archivo con la copia"></div></div>
 </main>
@@ -99,7 +103,7 @@ svg text{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700}#pa
   <div class="step x" data-for="tele"><button id="l-" aria-label="Menos compases por línea">−</button><output id="oL"></output><button id="l+" aria-label="Más compases por línea">+</button></div>
   <div class="step" data-for="read tele"><button id="s-" aria-label="Achicar letra">A−</button><button id="s+" aria-label="Agrandar letra">A+</button></div>
   <div class="step x"><button id="t-" aria-label="Bajar medio tono">−</button><output id="oT"></output><button id="t+" aria-label="Subir medio tono">+</button></div>
-  <button id="tabs" class="x">Tablaturas</button><button id="tu2" class="x">Afinador</button><button id="key" class="x">Tono y capo</button><button id="rev" class="x">Revisar acordes</button><button id="print" class="x">Imprimir</button><button id="edit" class="x">Editar</button><button id="chs">Acordes</button><button id="full">Pantalla completa</button><button id="more" aria-expanded="false">Más</button>
+  <button id="tabs" class="x">Tablaturas</button><button id="clk" class="x" data-for="tele">Clic</button><button id="tu2" class="x">Afinador</button><button id="me2" class="x">Metrónomo</button><button id="key" class="x">Tono y capo</button><button id="rev" class="x">Revisar acordes</button><button id="print" class="x">Imprimir</button><button id="edit" class="x">Editar</button><button id="chs">Acordes</button><button id="full">Pantalla completa</button><button id="more" aria-expanded="false">Más</button>
  </div>
 </section>
 <dialog id="dlg" aria-labelledby="dT"><form id="form"><h2 id="dT">Pegar cifrado</h2>
@@ -107,7 +111,7 @@ svg text{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700}#pa
  <button type="button" id="fP" hidden style="margin-bottom:12px">Pegar lo que copié</button>
  <label>Cifrado<textarea id="fText" required spellcheck="false" autocapitalize="off" placeholder="Pegá acá los acordes y la letra"></textarea></label>
  <div class="note" style="margin-top:10px">Marcar una parte en el renglón del cursor</div><div class="chips" id="fS"></div>
- <div class="grid" style="margin-top:12px"><label>BPM<input id="fB" type="number" inputmode="numeric" min="30" max="260" required></label>
+ <div class="grid" style="margin-top:12px"><div class="bpm"><label>BPM<input id="fB" type="number" inputmode="numeric" min="30" max="260" required></label><button type="button" id="fTap">Tap</button><button type="button" id="fC" aria-pressed="false">Escuchar</button></div>
  <label>Pulsos por compás<select id="fM"><option>2</option><option>3</option><option selected>4</option><option>6</option></select></label>
  <label>Duración (opcional)<input id="fD" placeholder="3:45" pattern="\d{1,2}:[0-5]\d" title="Minutos y segundos, por ejemplo 3:45"></label></div>
  <p class="note" id="fN" role="status"></p><p class="note">Si ponés la duración, el teleprompter calcula cuánto dura cada línea para terminar junto con la canción. <a id="goB" target="_blank" rel="noopener" style="color:var(--acc)">Buscar el BPM</a></p>
@@ -124,6 +128,14 @@ svg text{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:700}#pa
  <div class="row" id="rG" style="margin:0 0 10px"></div>
  <textarea id="rX" aria-label="Otra versión del cifrado" spellcheck="false" style="height:120px;white-space:pre"></textarea>
  <div class="row"><button id="rA">Comparar</button><button id="rC" hidden>Quitar versiones</button><button id="rZ">Cerrar</button></div><div id="cmp" aria-live="polite"></div></dialog>
+<dialog id="mt" aria-labelledby="mT"><div class="thead"><h2 id="mT">Metrónomo</h2><button id="mX">Cerrar</button></div>
+ <label>Canción<select id="mG"></select></label>
+ <div id="mL" role="group" aria-label="Pulsos del compás"></div><p class="note" style="margin:-6px 0 8px;text-align:center">Tocá un pulso para cambiarlo: fuerte, normal o silencio</p>
+ <div class="mb"><button id="m-" aria-label="Bajar 1 BPM">−</button><label><input id="mB" type="number" inputmode="numeric" min="30" max="260" aria-label="BPM"><span id="mW">BPM</span></label><button id="m+" aria-label="Subir 1 BPM">+</button></div>
+ <input id="mR" type="range" min="30" max="260" aria-label="Velocidad">
+ <div class="mg"><button class="main" id="mP">Empezar</button><button id="mTap">Tap</button></div><p id="mN" class="note" role="status"></p>
+ <div class="grid"><label>Pulsos por compás<select id="mM"></select></label><label>División<select id="mS"></select></label><label>Volumen<input id="mV" type="range" min="5" max="100"></label></div>
+ <div class="row"><button id="mU">Guardar este BPM en la canción</button></div></dialog>
 <dialog id="td" aria-labelledby="tT"><div class="thead"><h2 id="tT">Afinador</h2><button id="tX">Cerrar</button></div>
  <div class="pick"><label>Nota La<select id="tR"></select></label><label>Afinación<select id="tK"></select></label></div>
  <div id="tM"><div id="tN">–</div><div id="tS" role="status">Tocá una cuerda</div>
@@ -523,14 +535,14 @@ function say(t){if(!P.voz||!window.speechSynthesis)return;try{speechSynthesis.ca
 function place(){if(anchors.length<2)return;const y=Math.max(0,at(beats/per(),'b','y')-stage.clientHeight*.35),f=Math.floor(y);stage.scrollTop=f;sheet.style.transform=`translateY(${f-y}px)`;mark()}
 const fromScroll=()=>{if(anchors.length>1){beats=at(stage.scrollTop+stage.clientHeight*.35,'y','b')*per();mark()}};
 function frame(t){
- if(!on)return;const dt=Math.min(.25,(t-last)/1000)*cur.bpm/60;last=t;let pb;
+ if(!on)return;if(t>=hold)teleClick();const dt=Math.min(.25,(t-last)/1000)*cur.bpm/60;last=t;let pb;
  if(counting>0){counting-=dt;$('count').hidden=counting<=0;$('count').textContent=Math.min(cur.meter,cur.meter-Math.ceil(counting)+1);pb=Math.ceil(counting)+1000;if(counting<=0)beats-=counting}
  else if(t<hold)fromScroll();
  else{beats+=dt;pb=Math.floor(beats);place();if(beats>=total*per()){stop();$('play').textContent='Repetir';return}}
  if(pb!==undefined&&pb!==lastBeat){lastBeat=pb;$('pulse').classList.add('on');setTimeout(()=>$('pulse').classList.remove('on'),110)}
  raf=requestAnimationFrame(frame)}
-async function wake(){const need=()=>on||$('td').open;nat?.postMessage({a:'despierta',si:true});try{lock=await navigator.wakeLock?.request('screen')}catch{}if(!need()){lock?.release?.();lock=null}}
-function start(){if(anchors.length<2)return;said=-1;if(P.voz)say(' ');if(beats>=total*per()-.01)beats=0;on=true;counting=cur.meter;$('play').textContent='Pausar';place();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);wake()}
+async function wake(){const need=()=>on||$('td').open||!!metro;nat?.postMessage({a:'despierta',si:true});try{lock=await navigator.wakeLock?.request('screen')}catch{}if(!need()){lock?.release?.();lock=null}}
+function start(){if(anchors.length<2)return;said=-1;clicked=null;beats=Math.round(beats);if(P.clic)try{session('playback');audio()}catch{}if(P.voz)say(' ');if(beats>=total*per()-.01)beats=0;on=true;counting=cur.meter;$('play').textContent='Pausar';place();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);wake()}
 function stop(){on=false;cancelAnimationFrame(raf);$('count').hidden=true;$('play').textContent='Empezar';nat?.postMessage({a:'despierta',si:false});lock?.release?.();lock=null}
 const toggle=()=>on?stop():start();$('play').onclick=toggle;
 let touching=false;const user=()=>{if(P.mode==='tele')hold=touching?Infinity:performance.now()+500};
@@ -665,6 +677,40 @@ function pluck(hz,at,vol=.2,len=2.4){const sr=ac.sampleRate,b=ac.createBuffer(1,
  for(let j=0,n=Math.round(sr*.05);j<n;j++)d[d.length-1-j]*=j/n;
  const x=ac.createBufferSource(),g=ac.createGain();x.buffer=b;g.gain.value=vol;x.connect(g).connect(ac.destination);x.start(at)}
 $('cA').onclick=()=>{try{session('playback');audio();const t=ac.currentTime+.05;let k=0;vs[vi].f.forEach((f,i)=>{if(f>=0)pluck(440*2**((TUNE[i]+f-69)/12),t+.07*k++)})}catch{toast('No se pudo reproducir el sonido')}};
+/* metrónomo: agenda cada clic en el reloj del audio para que no se corra */
+let metro=null;
+function click(t,k,vol){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=[1760,1175,880][k];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*[1,.7,.35][k],t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)}
+function metroStop(){if(!metro)return;clearInterval(metro.id);metro.end?.();metro=null;nat?.postMessage({a:'despierta',si:false});lock?.release?.();lock=null}
+function metroStart(get,beat,end){metroStop();session('playback');audio();const me=metro={end},ctx=ac;let b=0,q=0,next=ctx.currentTime+.1;
+ const run=()=>{if(metro!==me)return;if(ac!==ctx)return metroStop();if(next<ctx.currentTime-.2)next=ctx.currentTime+.05;
+  while(next<ctx.currentTime+.15){const g=get();if(b>=g.meter)b=0;const lv=g.lv?g.lv[b]:b?1:2;if(lv)click(next,q?2:lv===2?0:1,g.vol);if(!q&&beat){const n=b;setTimeout(()=>metro===me&&beat(n),Math.max(0,(next-ctx.currentTime)*1000))}next+=60/g.bpm/g.sub;if(++q>=g.sub){q=0;b++}}};
+ me.id=setInterval(run,25);run();wake()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!nat)metroStop()});
+{const D=P.met=Object.assign({bpm:100,meter:4,sub:1,vol:.6,lv:[2,1,1,1]},P.met);let song=null;
+ const NAMES=[[60,'Largo'],[66,'Larghetto'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[168,'Allegro'],[200,'Presto'],[999,'Prestissimo']],LV=['silencio','normal','fuerte'];
+ fill($('mM'),[1,2,3,4,5,6,7,8,9,12].map(n=>[n,n]),D.meter);fill($('mS'),[[1,'Negras'],[2,'Corcheas'],[3,'Tresillos'],[4,'Semicorcheas']],D.sub);$('mV').value=D.vol*100;
+ const bars=()=>{D.lv=Array.from({length:D.meter},(_,i)=>D.lv?.[i]??(i?1:2));$('mL').replaceChildren(...D.lv.map((v,i)=>{const b=el('button'),look=()=>{b.className='l'+D.lv[i];b.setAttribute('aria-label',`Pulso ${i+1}: ${LV[D.lv[i]]}`)};b.append(el('i'));look();b.onclick=()=>{D.lv[i]=(D.lv[i]+2)%3;prefs();look()};return b}))},
+  ui=()=>{if(document.activeElement!==$('mB'))$('mB').value=D.bpm;$('mR').value=D.bpm;$('mW').textContent='BPM, '+NAMES.find(n=>D.bpm<n[0])[1];$('mU').hidden=!song||song.bpm===D.bpm},
+  set=v=>{if(!(v>=30&&v<=260))return;D.bpm=Math.round(v);prefs();ui()},
+  load=c=>{song=c||null;if(c){D.bpm=c.bpm;if(D.meter!==c.meter){D.meter=c.meter;D.lv=null}$('mM').value=D.meter;prefs();bars()}ui()},
+  beat=n=>{[...$('mL').children].forEach((e,i)=>e.classList.toggle('on',i===n))},
+  toggle=()=>{if(metro)return metroStop();try{metroStart(()=>D,beat,()=>{$('mP').textContent='Empezar';beat(-1)});$('mP').textContent='Parar'}catch{toast('No se pudo reproducir el sonido')}};
+ $('m-').onclick=()=>set(D.bpm-1);$('m+').onclick=()=>set(D.bpm+1);$('mR').oninput=e=>set(+e.target.value);$('mB').oninput=e=>set(+e.target.value);$('mB').onblur=ui;
+ $('mM').onchange=e=>{D.meter=+e.target.value;bars();prefs()};$('mG').onchange=e=>load(store[e.target.value]||(cur?.id===e.target.value?cur:null));$('mS').onchange=e=>{D.sub=+e.target.value;prefs()};$('mV').oninput=e=>{D.vol=e.target.value/100;prefs()};
+ $('mP').onclick=toggle;tapper($('mTap'),set,t=>$('mN').textContent=t);
+ const openM=()=>{stop();const c=$('view').hidden?null:cur,a=Object.values(store).sort((x,y)=>x.t.localeCompare(y.t));if(c&&!store[c.id])a.unshift(c);
+  fill($('mG'),[['','Ninguna, tempo libre'],...a.map(x=>[x.id,`${x.t} (${x.bpm})`])],c?.id||'');$('mN').textContent='';bars();load(c);$('mt').showModal();$('mP').focus()};
+ $('me').onclick=$('me2').onclick=openM;$('mX').onclick=()=>$('mt').close();$('mt').addEventListener('close',metroStop);
+ $('mU').onclick=()=>{if(cur&&cur.id===song.id&&!$('view').hidden){bpm(D.bpm);song=cur}else{song.bpm=D.bpm;save(song);list()}$('mG').selectedOptions[0].textContent=`${song.t} (${D.bpm})`;$('mN').textContent=`Guardado: ${song.t}, ${D.bpm} BPM`;ui()};
+ $('mt').addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();set(D.bpm+d)}});
+ /* al cargar o editar una canción */
+ tapper($('fTap'),v=>$('fB').value=v,t=>$('fN').textContent=t);
+ $('fC').onclick=()=>{if(metro)return metroStop();try{metroStart(()=>({bpm:Math.min(260,Math.max(30,+$('fB').value||90)),meter:+$('fM').value,sub:1,acc:true,vol:D.vol}),null,()=>{$('fC').textContent='Escuchar';$('fC').setAttribute('aria-pressed',false)});$('fC').textContent='Parar';$('fC').setAttribute('aria-pressed',true)}catch{toast('No se pudo reproducir el sonido')}};
+ $('dlg').addEventListener('close',metroStop)}
+$('clk').onclick=()=>{P.clic=!P.clic;prefs();$('clk').setAttribute('aria-pressed',P.clic);if(P.clic){session('playback');audio()}};$('clk').setAttribute('aria-pressed',!!P.clic);
+/* clic del teleprompter: mira cuánto falta para el próximo pulso y lo agenda */
+let clicked=null;
+function teleClick(){if(!P.clic||!ac||ac.state!=='running')return;const x=counting>0?-counting:beats,n=Math.ceil(x-1e-6),wait=(n-x)*60/cur.bpm;if(wait<.09&&n!==clicked){clicked=n;click(ac.currentTime+wait,((n%cur.meter)+cur.meter)%cur.meter?1:0,P.met.vol)}}
 /* afinador */
 {let mic=null,an=null,buf=null,timer=0,lockI=-1,sel=0,med=[],good=0,quiet=0,mute=0,trail=[],asking=0,opened=false,hist=[],silent=0;
 const tun=()=>TUNINGS[+$('tK').value][1],ref=()=>+$('tR').value,hzOf=m=>ref()*2**((m-69)/12),nn=m=>NOTE[m%12],oct=m=>Math.floor(m/12)-1;
@@ -810,7 +856,10 @@ $('l-').onclick=ch(()=>cur.bars=Math.max(.5,Math.ceil(cur.bars*2-1.001)/2));$('l
 $('t-').onclick=ch(()=>{cur.capo=capoOf(cur);cur.tr=md(cur.tr-1)});$('t+').onclick=ch(()=>{cur.capo=capoOf(cur);cur.tr=md(cur.tr+1)});
 const size=d=>{P.size=Math.min(64,Math.max(10,P.size+d));prefs();draw()};$('s-').onclick=()=>size(-2);$('s+').onclick=()=>size(2);
 $('tabs').onclick=()=>{P.tabs=!P.tabs;prefs();draw()};
-let taps=[];$('tap').onclick=()=>{const t=performance.now();if(t-taps.at(-1)>2000)taps=[];taps.push(t);taps=taps.slice(-8);if(taps.length>2)bpm(Math.round(60000*(taps.length-1)/(t-taps[0])))};
+/* tap tempo: cuenta al apretar, no al soltar; con teclado también sirve */
+function tapper(b,set,note){let t=[];const hit=now=>{if(now-t.at(-1)>2200)t=[];t.push(now);t=t.slice(-9);if(t.length>2){const v=Math.min(260,Math.max(30,Math.round(60000*(t.length-1)/(now-t[0]))));set(v);note?.(`${v} BPM, según ${t.length} toques`)}else note?.('Seguí tocando al ritmo…')};
+ b.addEventListener('pointerdown',e=>{if(e.button)return;hit(e.timeStamp)});b.addEventListener('click',e=>{if(e.detail===0)hit(e.timeStamp)})}
+tapper($('tap'),v=>bpm(v));
 const full=v=>{$('view').classList.toggle('full',v);if(v){toast('Tocá la pantalla dos veces para salir');document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});draw()};
 $('more').onclick=()=>{const v=document.querySelector('.bar.b').classList.toggle('more');$('more').textContent=v?'Menos':'Más';$('more').setAttribute('aria-expanded',v)};
 $('voz').onclick=()=>{P.voz=!P.voz;prefs();$('voz').setAttribute('aria-pressed',P.voz);if(P.voz){if(window.speechSynthesis)say('Voz activada');else toast('Este dispositivo no tiene voz')}};
